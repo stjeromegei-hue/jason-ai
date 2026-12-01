@@ -4,6 +4,7 @@ COPY package.json tsconfig.json ./
 COPY src ./src
 COPY migrations ./migrations
 COPY test ./test
+COPY deploy ./deploy
 RUN npm install --ignore-scripts && npm run build && npm test
 FROM node:22-alpine
 WORKDIR /app
