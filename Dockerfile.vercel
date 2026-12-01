@@ -13,6 +13,7 @@ WORKDIR /app
 COPY --from=build /app/dist ./dist
 COPY --from=build /app/migrations ./migrations
 COPY package.json ./
-ENV NODE_ENV=production
+ENV NODE_ENV=production PORT=80
+EXPOSE 80
 CMD ["node","dist/ui-server.js"]
 
