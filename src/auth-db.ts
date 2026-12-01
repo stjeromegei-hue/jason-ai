@@ -4,9 +4,9 @@ import {validateEmail,Role,Session,User} from './security.js';
 export interface DbAuthUser extends User { passwordHash:string; emailVerified:boolean; createdAt:string }
 export interface DbAuth { close():Promise<void>; signup(email:string,password:string,tenantId?:string):Promise<{user:Omit<DbAuthUser,'passwordHash'>;verificationToken:string}>; verifyEmail(token:string):Promise<void>; login(email:string,password:string):Promise<Session>; authenticate(sessionId:string):Promise<DbAuthUser>; logout(sessionId:string):Promise<void>; requestPasswordReset(email:string):Promise<string|null>; resetPassword(token:string,password:string):Promise<void>; }
 
-const hashPassword=(password:string,salt=randomBytes(16).toString('hex'))=>`${salt}:${scryptSync(password,salt,64).toString('hex')}`;
+const hashPassword=(password:string,salt=Buffer.from(randomBytes(16)).toString('hex'))=>`${salt}:${Buffer.from(scryptSync(password,salt,64)).toString('hex')}`;
 const verifyPassword=(password:string,stored:string)=>{const [salt,hex]=stored.split(':');if(!salt||!hex)return false;const a=scryptSync(password,salt,64),b=Buffer.from(hex,'hex');return a.length===b.length&&timingSafeEqual(a,b)};
-const token=()=>randomBytes(32).toString('base64url');
+const token=()=>Buffer.from(randomBytes(32)).toString('base64url');
 
 export class PostgresAuth implements DbAuth {
   private constructor(private pool:any){}
