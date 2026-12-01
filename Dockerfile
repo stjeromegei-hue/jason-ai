@@ -5,6 +5,7 @@ COPY src ./src
 COPY migrations ./migrations
 COPY test ./test
 COPY deploy ./deploy
+COPY .env.production.example DEPLOYMENT-PRODUCTION-21800.md ./
 RUN npm install --ignore-scripts && npm run build && npm test
 FROM node:22-alpine
 WORKDIR /app
