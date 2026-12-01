@@ -1,0 +1,13 @@
+import test from 'node:test'; import assert from 'node:assert/strict'; import {assessClaim,assessResearch,buildDecisionTrace,DEFAULT_POLICY} from '../dist/index.js';
+const base={claimId:'c1',text:'Verified fact',kind:'FACT',confidence:.95,evidenceStrength:.9,sourceQuality:.9,freshness:.9,diversity:.8,supported:true,conflicted:false,evidenceIds:['e1'],citationIds:['e1']};
+test('high-confidence corroborated claim',()=>assert.equal(assessClaim(base).band,'HIGH'));
+test('unsupported claim is ineligible',()=>assert.equal(assessClaim({...base,supported:false}).eligible,false));
+test('conflicted claim is ineligible',()=>assert.equal(assessClaim({...base,conflicted:true}).eligible,false));
+test('weak evidence triggers review reason',()=>assert.ok(assessClaim({...base,evidenceStrength:.2}).reasons.includes('WEAK_EVIDENCE')));
+test('low diversity triggers review reason',()=>assert.ok(assessClaim({...base,diversity:.1}).reasons.includes('LOW_SOURCE_DIVERSITY')));
+test('no evidence triggers review reason',()=>assert.ok(assessClaim({...base,evidenceIds:[]}).reasons.includes('NO_EVIDENCE')));
+test('empty research reviews',()=>assert.equal(assessResearch([],[]).decision,'REVIEW'));
+test('single weak source reviews',()=>assert.equal(assessResearch([base],[{sourceId:'s1',title:'A',url:'https://a',quality:.9,freshness:.9,authority:.9,relevant:true}]).decision,'REVIEW'));
+test('strong diverse research answers',()=>assert.equal(assessResearch([base,{...base,claimId:'c2'}],[{sourceId:'s1',title:'A',url:'https://a',quality:.9,freshness:.9,authority:.9,relevant:true},{sourceId:'s2',title:'B',url:'https://b',quality:.9,freshness:.9,authority:.9,relevant:true},{sourceId:'s3',title:'C',url:'https://c',quality:.9,freshness:.9,authority:.9,relevant:true}]).decision,'ANSWER'));
+test('trace is deterministic in fields',()=>{const q=assessResearch([base],[{sourceId:'s1',title:'A',url:'https://a',quality:.9,freshness:.9,authority:.9,relevant:true},{sourceId:'s2',title:'B',url:'https://b',quality:.9,freshness:.9,authority:.9,relevant:true}]); const t=buildDecisionTrace(q,[base],[{sourceId:'s1',title:'A',url:'https://a',quality:.9,freshness:.9,authority:.9,relevant:true}],DEFAULT_POLICY); assert.equal(t.decision,q.decision); assert.equal(t.claimIds[0],'c1');});
+for(let i=1;i<=10;i++) test(`boundary calibration ${i}`,()=>assert.ok(assessClaim({...base,confidence:i/10}).score>=0));

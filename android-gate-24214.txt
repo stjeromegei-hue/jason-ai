@@ -1,0 +1,13 @@
+
+> jason-ai@2.42.13 android:gate
+> node scripts/android-build-check.mjs
+
+{
+  "requiredFiles": true,
+  "missing": [],
+  "javaAvailable": true,
+  "gradleAvailable": false,
+  "androidSdkConfigured": false,
+  "gradleWrapperPresent": false
+}
+ANDROID_BUILD_BLOCKED=NO_GRADLE

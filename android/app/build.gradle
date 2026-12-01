@@ -1,0 +1,18 @@
+plugins { id 'com.android.application' }
+
+def jasonApiBase = providers.gradleProperty('JASON_API_BASE')
+    .orElse(providers.environmentVariable('JASON_API_BASE'))
+    .orElse('https://configure-jason-api-base.invalid')
+    .get()
+
+android { namespace 'ai.jason.privateapp'; compileSdk 35
+    defaultConfig {
+        applicationId 'ai.jason.private'
+        minSdk 24
+        targetSdk 35
+        versionCode 1
+        versionName '2.42.15'
+        buildConfigField 'String', 'JASON_API_BASE', "\"${jasonApiBase}\""
+    }
+    buildFeatures { buildConfig true }
+}

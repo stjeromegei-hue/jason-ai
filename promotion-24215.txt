@@ -1,0 +1,12 @@
+
+> jason-ai@2.42.13 promotion:check
+> node scripts/release-promotion.mjs
+
+file:///mnt/data/jason-current/scripts/release-promotion.mjs:26
+  migrations: migrations.filter(x => x.endsWith('.sql')).length,
+                         ^
+
+TypeError: migrations.filter is not a function
+    at file:///mnt/data/jason-current/scripts/release-promotion.mjs:26:26
+
+Node.js v22.16.0

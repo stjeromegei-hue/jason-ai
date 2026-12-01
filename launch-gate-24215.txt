@@ -1,0 +1,44 @@
+
+> jason-ai@2.42.13 launch:gate
+> node scripts/launch-gate.mjs
+
+{
+  "release": "2.42.13",
+  "status": "READY",
+  "checks": [
+    {
+      "name": "build",
+      "passed": true,
+      "output": "> jason-ai@2.42.13 build\n> tsc && cp -r src/ui dist/ui",
+      "error": ""
+    },
+    {
+      "name": "migrations",
+      "passed": true,
+      "output": "> jason-ai@2.42.13 check:migrations\n> node scripts/check-migrations.mjs\n\n{\"ok\":true,\"count\":14,\"latest\":\"24212_projects.sql\"}",
+      "error": ""
+    },
+    {
+      "name": "tests",
+      "passed": true,
+      "output": "nistic\nok 168 - backup checksum is deterministic\n  ---\n  duration_ms: 0.55696\n  type: 'test'\n  ...\n# Subtest: backup metadata validates\nok 169 - backup metadata validates\n  ---\n  duration_ms: 0.213322\n  type: 'test'\n  ...\n# Subtest: recovery objectives are explicit\nok 170 - recovery objectives are explicit\n  ---\n  duration_ms: 0.103096\n  type: 'test'\n  ...\n# Subtest: recovery gate identifies missing controls\nok 171 - recovery gate identifies missing controls\n  ---\n  duration_ms: 0.309797\n  type: 'test'\n  ...\n# Subtest: classifies video and research tasks\nok 172 - classifies video and research tasks\n  ---\n  duration_ms: 0.930904\n  type: 'test'\n  ...\n# Subtest: zero cost keeps paid disabled\nok 173 - zero cost keeps paid disabled\n  ---\n  duration_ms: 0.221884\n  type: 'test'\n  ...\n# Subtest: usage quota blocks the 11th video and exposes reset\nok 174 - usage quota blocks the 11th video and exposes reset\n  ---\n  duration_ms: 13.946154\n  type: 'test'\n  ...\n# Subtest: usage is isolated by tenant\nok 175 - usage is isolated by tenant\n  ---\n  duration_ms: 0.66379\n  type: 'test'\n  ...\n1..175\n# tests 175\n# suites 0\n# pass 175\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 2513.597838",
+      "error": ""
+    },
+    {
+      "name": "e2e",
+      "passed": true,
+      "output": "> jason-ai@2.42.13 e2e\n> npm run build && node --test test/e2e.test.mjs\n\n\n> jason-ai@2.42.13 build\n> tsc && cp -r src/ui dist/ui\n\nTAP version 13\n# Subtest: E2E happy path crosses auth, file, research, AI, report and logout\nok 1 - E2E happy path crosses auth, file, research, AI, report and logout\n  ---\n  duration_ms: 95.871356\n  type: 'test'\n  ...\n# Subtest: E2E failure matrix fails closed\nok 2 - E2E failure matrix fails closed\n  ---\n  duration_ms: 79.895031\n  type: 'test'\n  ...\n1..2\n# tests 2\n# suites 0\n# pass 2\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 255.8499",
+      "error": ""
+    },
+    {
+      "name": "release-version",
+      "passed": true,
+      "details": "2.42.13"
+    },
+    {
+      "name": "zero-cost-policy",
+      "passed": true,
+      "details": "paid providers must remain disabled at ₹0"
+    }
+  ]
+}

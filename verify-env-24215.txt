@@ -1,0 +1,5 @@
+
+> jason-ai@2.42.13 verify:env
+> node scripts/verify-env.mjs
+
+Missing required deployment variables: NODE_ENV,DATABASE_URL,REQUIRE_DATABASE

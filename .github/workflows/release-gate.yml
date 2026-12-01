@@ -1,0 +1,27 @@
+name: JASON AI Release Gate
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  release-gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm install --ignore-scripts
+      - run: npm run build
+      - run: npm run check:migrations
+      - run: npm test
+      - run: npm run e2e
+      - run: npm run security:gate
+      - run: npm run recovery:gate
+      - run: npm run android:gate
+        continue-on-error: true

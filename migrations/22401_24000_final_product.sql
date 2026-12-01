@@ -1,0 +1,11 @@
+CREATE TABLE IF NOT EXISTS workspaces (id TEXT PRIMARY KEY, tenant_id TEXT NOT NULL, name TEXT NOT NULL, onboarding_complete BOOLEAN NOT NULL DEFAULT FALSE, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW());
+CREATE INDEX IF NOT EXISTS workspaces_tenant_idx ON workspaces(tenant_id);
+CREATE TABLE IF NOT EXISTS knowledge_items (id TEXT PRIMARY KEY, tenant_id TEXT NOT NULL, document_id TEXT NOT NULL, title TEXT NOT NULL, content TEXT NOT NULL, version INTEGER NOT NULL, content_hash TEXT NOT NULL, status TEXT NOT NULL, updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW());
+CREATE INDEX IF NOT EXISTS knowledge_items_tenant_status_idx ON knowledge_items(tenant_id,status);
+CREATE TABLE IF NOT EXISTS ai_answers (id TEXT PRIMARY KEY, tenant_id TEXT NOT NULL, workspace_id TEXT NOT NULL, text TEXT NOT NULL, confidence TEXT NOT NULL, decision TEXT NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW());
+CREATE INDEX IF NOT EXISTS ai_answers_tenant_idx ON ai_answers(tenant_id,created_at DESC);
+CREATE TABLE IF NOT EXISTS artifacts (id TEXT PRIMARY KEY, tenant_id TEXT NOT NULL, workspace_id TEXT NOT NULL, kind TEXT NOT NULL, title TEXT NOT NULL, content TEXT NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW());
+CREATE INDEX IF NOT EXISTS artifacts_tenant_idx ON artifacts(tenant_id,created_at DESC);
+CREATE TABLE IF NOT EXISTS security_events (id TEXT PRIMARY KEY, tenant_id TEXT NOT NULL, type TEXT NOT NULL, severity TEXT NOT NULL, request_id TEXT, details JSONB NOT NULL DEFAULT '{}'::jsonb, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW());
+CREATE INDEX IF NOT EXISTS security_events_tenant_idx ON security_events(tenant_id,created_at DESC);
+CREATE TABLE IF NOT EXISTS consents (tenant_id TEXT NOT NULL, user_id TEXT NOT NULL, purpose TEXT NOT NULL, version TEXT NOT NULL, granted BOOLEAN NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), PRIMARY KEY(tenant_id,user_id,purpose,version));

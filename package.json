@@ -1,0 +1,49 @@
+{
+  "name": "jason-ai",
+  "version": "2.42.15",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc && cp -r src/ui dist/ui",
+    "test": "npm run build && node --test test/*.test.mjs",
+    "start": "node dist/ui-server.js",
+    "start:api": "node dist/http.js",
+    "migrate": "node dist/migrate.js",
+    "check:migrations": "node scripts/check-migrations.mjs",
+    "release:check": "npm run build && npm run check:migrations && npm test && npm run e2e",
+    "staging:check": "node scripts/staging-check.mjs",
+    "verify:env": "node scripts/verify-env.mjs",
+    "e2e": "npm run build && node --test test/e2e.test.mjs",
+    "load:test": "npm run build && node --test test/performance.test.mjs",
+    "recovery:gate": "node scripts/recovery-gate.mjs",
+    "promotion:check": "node scripts/release-promotion.mjs",
+    "cap:sync": "npm run build && cap sync",
+    "android:open": "cap open android",
+    "android:run": "cap run android",
+    "android:build": "cap build android",
+    "android:gate": "node scripts/android-build-check.mjs",
+    "launch:gate": "node scripts/launch-gate.mjs",
+    "production:preflight": "node scripts/production-preflight.mjs",
+    "postdeploy:smoke": "node scripts/post-deploy-smoke.mjs",
+    "launch:production": "bash scripts/launch-production.sh",
+    "security:gate": "node scripts/security-gate.mjs",
+    "release:gate": "npm run release:certify",
+    "release:certify": "npm run launch:gate && npm run security:gate && npm run recovery:gate",
+    "rollback:production": "node scripts/rollback-production.mjs",
+    "phase1:smoke": "npm run build && node scripts/phase1-local-smoke.mjs",
+    "phase1:journey": "npm run build && node scripts/phase1-journey.mjs",
+    "release:gate:android": "npm run release:certify && npm run android:gate",
+    "phase1:certify": "npm run phase1:smoke && npm run phase1:journey && npm run release:gate",
+    "phase2:readiness": "node scripts/phase2-readiness.mjs",
+    "phase2:certify": "npm run phase1:certify && npm run phase2:readiness"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.3",
+    "@capacitor/cli": "^7.4.0"
+  },
+  "dependencies": {
+    "pg": "^8.16.3",
+    "@capacitor/core": "^7.4.0",
+    "@capacitor/android": "^7.4.0"
+  }
+}

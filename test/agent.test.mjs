@@ -1,0 +1,12 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {MemoryRepository} from '../dist/persistence.js';
+import {createAgentRun,setAgentInputs,executeAgentRun,approveAgentStep,cancelAgentRun,getAgentRun} from '../dist/agent.js';
+import {indexKnowledge} from '../dist/knowledge.js';
+const usage=()=>({consume:async()=>{}});
+test('agent enforces tenant isolation',async()=>{const repo=new MemoryRepository();await repo.saveKnowledge(indexKnowledge('t1','d','Doc','private alpha'));const r=createAgentRun('t2','u2',{steps:[{tool:'knowledge.search',input:{query:'alpha'}}]});setAgentInputs(r,[{input:{query:'alpha'}}]);await executeAgentRun(r.id,'t2',repo,usage());assert.deepEqual(r.steps[0].status,'SUCCEEDED');assert.equal(getAgentRun(r.id,'t1'),undefined);});
+test('consequential tool requires approval',()=>{const r=createAgentRun('t','u',{steps:[{tool:'report.create',input:{title:'x',content:'y'}}]});assert.equal(r.status,'WAITING_APPROVAL');assert.equal(r.steps[0].status,'WAITING_APPROVAL');});
+test('max steps enforced',()=>assert.throws(()=>createAgentRun('t','u',{maxSteps:1,steps:[{tool:'memory.list'},{tool:'memory.list'}]}),/AGENT_MAX_STEPS/));
+test('cancellation stops run',()=>{const r=createAgentRun('t','u',{steps:[{tool:'memory.list'}]});cancelAgentRun(r.id,'t');assert.equal(r.status,'CANCELLED');assert.equal(r.steps[0].status,'CANCELLED');});
+test('quota checked before research tool',async()=>{const repo=new MemoryRepository();let calls=0;const u={consume:async()=>{calls++;throw new Error('QUOTA')}};const r=createAgentRun('t','u',{steps:[{tool:'research.fetch',input:{urls:['https://example.com']}}]});setAgentInputs(r,[{input:{urls:['https://example.com']}}]);await executeAgentRun(r.id,'t',repo,u);assert.equal(calls,1);assert.equal(r.status,'FAILED');assert.match(r.error,/QUOTA/);});
+test('approval allows consequential step',async()=>{const repo=new MemoryRepository();const r=createAgentRun('t','u',{steps:[{tool:'report.create',input:{title:'R',content:'C'}}]});setAgentInputs(r,[{input:{title:'R',content:'C'}}]);approveAgentStep(r.id,'t',r.steps[0].id);await executeAgentRun(r.id,'t',repo,usage());assert.equal(r.status,'SUCCEEDED');});

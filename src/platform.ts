@@ -1,0 +1,11 @@
+import {stableId,contentHash} from './index.js';
+import {validateUpload} from './security.js';
+export interface DocumentRecord{id:string;tenantId:string;name:string;mime:string;size:number;sha256:string;status:'QUEUED'|'READY'|'FAILED';createdAt:string;chunkCount:number;}
+export interface Chunk{id:string;documentId:string;tenantId:string;ordinal:number;text:string;hash:string;}
+export interface ProviderRequest{tenantId:string;model:string;prompt:string;maxOutputTokens:number;timeoutMs:number;capability?:string}
+export interface ProviderResponse{text:string;model:string;provider:string;usage:{inputTokens:number;outputTokens:number};}
+export interface AIProvider{generate(req:ProviderRequest):Promise<ProviderResponse>}
+export class DeterministicProvider implements AIProvider{async generate(req:ProviderRequest):Promise<ProviderResponse>{const text=req.prompt.slice(0,Math.max(1,req.maxOutputTokens*4));return{text,model:req.model,provider:'deterministic',usage:{inputTokens:Math.ceil(req.prompt.length/4),outputTokens:Math.ceil(text.length/4)}}}}
+export interface Report{ id:string;tenantId:string;title:string;kind:'REPORT'|'PRESENTATION'|'INFOGRAPHIC';content:string;createdAt:string;}
+export function ingestDocument(tenantId:string,name:string,mime:string,size:number,content:string):{document:DocumentRecord;chunks:Chunk[]}{const v=validateUpload(name,size,mime);if(!v.ok)throw new Error(v.reason);const id=stableId('doc',tenantId,name,contentHash(content));const parts=content.match(/.{1,1800}(?:\s|$)/g)||[content];const now=new Date().toISOString();const chunks=parts.map((text,ordinal)=>({id:stableId('chunk',id,String(ordinal),text),documentId:id,tenantId,ordinal,text,hash:contentHash(text)}));return{document:{id,tenantId,name,mime,size,sha256:contentHash(content),status:'READY',createdAt:now,chunkCount:chunks.length},chunks};}
+export function buildReport(tenantId:string,kind:Report['kind'],title:string,sections:string[]):Report{if(!title.trim()||sections.length===0)throw new Error('INVALID_REPORT');return{id:stableId('report',tenantId,kind,title,...sections),tenantId,title,kind,content:sections.map((s,i)=>`## ${i+1}. ${s}`).join('\n\n'),createdAt:new Date().toISOString()};}

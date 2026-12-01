@@ -1,0 +1,14 @@
+import { readFile } from 'node:fs/promises';
+import { spawnSync } from 'node:child_process';
+const checks=[];
+const run=(name,cmd,args=[])=>{const r=spawnSync(cmd,args,{encoding:'utf8'});checks.push({name,passed:r.status===0,output:(r.stdout||'').trim().slice(-1200),error:(r.stderr||'').trim().slice(-1200)});return r.status===0};
+run('build','npm',['run','build']);
+run('migrations','npm',['run','check:migrations']);
+run('tests','npm',['test']);
+run('e2e','npm',['run','e2e']);
+const pkg=JSON.parse(await readFile('package.json','utf8'));
+checks.push({name:'release-version',passed:pkg.version==='2.42.15',details:pkg.version});
+checks.push({name:'zero-cost-policy',passed:String(process.env.JASON_PAID_PROVIDERS||'false').toLowerCase()!=='true' || Number(process.env.JASON_SPENDING_LIMIT_INR||0)===0,details:'paid providers must remain disabled at ₹0'});
+const blocked=checks.filter(x=>!x.passed);
+console.log(JSON.stringify({release:pkg.version,status:blocked.length?'BLOCKED':'READY',checks},null,2));
+if(blocked.length) process.exit(2);

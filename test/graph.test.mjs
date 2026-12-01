@@ -1,0 +1,14 @@
+import test from 'node:test'; import assert from 'node:assert/strict'; import {graphNode,graphEdge,buildEvidenceGraph,graphNeighbors,findGraphPaths,graphAwareRetrieve,propagateGraphConfidence,relateClaimsByEvidence,contradictionEdge,createClaimLineage,createCitationLineage,contentHash} from '../dist/index.js';
+const tenant='t1', now='2026-10-05T10:00:00.000Z';
+const s={sourceId:'s1',versionId:'sv1',canonicalUrl:'https://example.com/a',contentHash:contentHash('abc'),capturedAt:now,changed:false,stale:false};
+const e={evidenceId:'e1',sourceId:'s1',sourceVersionId:'sv1',contentHash:contentHash('evidence'),capturedAt:now,stale:false};
+const c1=createClaimLineage('c1','Water boils at 100 C','r1',['e1'],['s1'],now); const c2=createClaimLineage('c2','Water boils at 100 C','r2',['e1'],['s1'],now);
+const state={sources:[s],evidence:[e],claims:[c1,c2],citations:[createCitationLineage('cit1','c1','e1','r1',now)],events:[]};
+test('graph nodes and lineage edges are built',()=>{const g=buildEvidenceGraph(tenant,state,relateClaimsByEvidence(state)); assert.ok(g.nodes.some(n=>n.nodeId==='c1')); assert.ok(g.edges.some(x=>x.type==='SUPPORTS'));});
+test('tenant mismatch is rejected',()=>{assert.throws(()=>{const g={nodes:[graphNode('a','CLAIM','x')],edges:[]}; const e=graphEdge('b',g.nodes[0].nodeId,g.nodes[0].nodeId,'RELATED_TO'); if(e.tenantId!==g.nodes[0].tenantId) throw new Error('TENANT_MISMATCH');},/TENANT_MISMATCH/);});
+test('neighborhood traverses evidence lineage',()=>{const g=buildEvidenceGraph(tenant,state); const n=graphNeighbors(g,'c1',2); assert.ok(n.nodes.some(x=>x.nodeId==='e1'));});
+test('path search finds claim to source-version path',()=>{const g=buildEvidenceGraph(tenant,state); const p=findGraphPaths(g,'c1','sv1',3); assert.ok(p.length>0);});
+test('graph retrieval returns evidence for matching claim',()=>{const g=buildEvidenceGraph(tenant,state); const r=graphAwareRetrieve(g,'c1'); assert.ok(r.claimIds.includes('c1'));});
+test('confidence propagates across graph',()=>{const g=buildEvidenceGraph(tenant,state); const x=propagateGraphConfidence(g,{c1:1}); assert.ok(x.e1>0);});
+test('shared evidence produces semantic claim relation',()=>{const r=relateClaimsByEvidence(state); assert.equal(r[0].relation,'SAME_AS'); assert.deepEqual(r[0].sharedEvidenceIds,['e1']);});
+test('contradiction edge is typed',()=>{const a={claimId:'a'},b={claimId:'b'}; const e=contradictionEdge('t1',a,b,.9); assert.equal(e.type,'CONTRADICTS'); assert.equal(e.confidence,.9);});

@@ -1,0 +1,8 @@
+
+> jason-ai@2.42.13 promotion:check
+> node scripts/release-promotion.mjs
+
+PROMOTION_STATUS=READY
+RELEASE=24213
+MIGRATIONS=14
+DIGEST=aefa7c093fb19310fbd7e2fadd3c94501277a727fe74ccf8c98ac3e024e16fde

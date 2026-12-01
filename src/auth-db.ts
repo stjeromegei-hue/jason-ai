@@ -1,0 +1,27 @@
+import {randomBytes,randomUUID,createHash,scryptSync,timingSafeEqual} from 'node:crypto';
+import {validateEmail,Role,Session,User} from './security.js';
+
+export interface DbAuthUser extends User { passwordHash:string; emailVerified:boolean; createdAt:string }
+export interface DbAuth { close():Promise<void>; signup(email:string,password:string,tenantId?:string):Promise<{user:Omit<DbAuthUser,'passwordHash'>;verificationToken:string}>; verifyEmail(token:string):Promise<void>; login(email:string,password:string):Promise<Session>; authenticate(sessionId:string):Promise<DbAuthUser>; logout(sessionId:string):Promise<void>; requestPasswordReset(email:string):Promise<string|null>; resetPassword(token:string,password:string):Promise<void>; }
+
+const hashPassword=(password:string,salt=randomBytes(16).toString('hex'))=>`${salt}:${scryptSync(password,salt,64).toString('hex')}`;
+const verifyPassword=(password:string,stored:string)=>{const [salt,hex]=stored.split(':');if(!salt||!hex)return false;const a=scryptSync(password,salt,64),b=Buffer.from(hex,'hex');return a.length===b.length&&timingSafeEqual(a,b)};
+const token=()=>randomBytes(32).toString('base64url');
+
+export class PostgresAuth implements DbAuth {
+  private constructor(private pool:any){}
+  static async connect(connectionString:string){const mod:any=await import('pg');const pool=new mod.Pool({connectionString,max:5,idleTimeoutMillis:30000,connectionTimeoutMillis:5000});await pool.query('SELECT 1');return new PostgresAuth(pool);}
+  async close(){await this.pool.end();}
+  async signup(email:string,password:string,tenantId=randomUUID()){
+    if(!validateEmail(email)||password.length<12||password.length>200)throw new Error('INVALID_CREDENTIALS');
+    const key=email.toLowerCase(); const existing=await this.pool.query('SELECT 1 FROM users_auth WHERE email=$1',[key]); if(existing.rowCount)throw new Error('EMAIL_EXISTS');
+    const id=randomUUID(); const passwordHash=hashPassword(password); const createdAt=new Date().toISOString();
+    const client=await this.pool.connect(); try {await client.query('BEGIN'); await client.query('INSERT INTO tenants(id,name) VALUES($1,$2) ON CONFLICT(id) DO NOTHING',[tenantId,'JASON AI Tenant']); const q=await client.query('INSERT INTO users_auth(id,tenant_id,email,password_hash,email_verified,role,active) VALUES($1,$2,$3,$4,false,$5,true) RETURNING id,tenant_id AS "tenantId",email,role,active,created_at AS "createdAt"',[id,tenantId,key,passwordHash,'OWNER']); const verificationToken=token(); await client.query('INSERT INTO auth_verification_tokens(token,user_id,expires_at) VALUES($1,$2,now()+interval \'24 hours\')',[verificationToken,id]); await client.query('COMMIT'); return {user:{...q.rows[0],emailVerified:false},verificationToken}; } catch(e){await client.query('ROLLBACK');throw e} finally{client.release();}
+  }
+  async verifyEmail(t:string){const q=await this.pool.query('SELECT user_id FROM auth_verification_tokens WHERE token=$1 AND expires_at>now()',[t]);if(!q.rowCount)throw new Error('INVALID_VERIFICATION');await this.pool.query('UPDATE users_auth SET email_verified=true WHERE id=$1',[q.rows[0].user_id]);await this.pool.query('DELETE FROM auth_verification_tokens WHERE token=$1',[t]);}
+  async login(email:string,password:string){const q=await this.pool.query('SELECT * FROM users_auth WHERE email=$1',[email.toLowerCase()]);const u=q.rows[0];if(!u||!u.active||!u.email_verified||!verifyPassword(password,u.password_hash))throw new Error('INVALID_LOGIN');const s={id:randomUUID(),userId:u.id,tenantId:u.tenant_id,expiresAt:Date.now()+86400000};await this.pool.query('INSERT INTO auth_sessions(id,user_id,tenant_id,expires_at) VALUES($1,$2,$3,to_timestamp($4/1000.0))',[s.id,s.userId,s.tenantId,s.expiresAt]);return s;}
+  async authenticate(id:string){const q=await this.pool.query('SELECT u.id,u.tenant_id AS "tenantId",u.email,u.role,u.active,u.password_hash AS "passwordHash",u.email_verified AS "emailVerified",u.created_at AS "createdAt" FROM auth_sessions s JOIN users_auth u ON u.id=s.user_id WHERE s.id=$1 AND s.revoked_at IS NULL AND s.expires_at>now()',[id]);if(!q.rowCount||!q.rows[0].active)throw new Error('UNAUTHENTICATED');return q.rows[0];}
+  async logout(id:string){await this.pool.query('UPDATE auth_sessions SET revoked_at=now() WHERE id=$1',[id]);}
+  async requestPasswordReset(email:string){const q=await this.pool.query('SELECT id FROM users_auth WHERE email=$1 AND active=true',[email.toLowerCase()]);if(!q.rowCount)return null;const t=token();await this.pool.query('INSERT INTO auth_reset_tokens(token,user_id,expires_at) VALUES($1,$2,now()+interval \'1 hour\')',[t,q.rows[0].id]);return t;}
+  async resetPassword(t:string,password:string){if(password.length<12||password.length>200)throw new Error('INVALID_PASSWORD');const q=await this.pool.query('SELECT user_id FROM auth_reset_tokens WHERE token=$1 AND expires_at>now()',[t]);if(!q.rowCount)throw new Error('INVALID_RESET');const client=await this.pool.connect();try{await client.query('BEGIN');await client.query('UPDATE users_auth SET password_hash=$1 WHERE id=$2',[hashPassword(password),q.rows[0].user_id]);await client.query('UPDATE auth_sessions SET revoked_at=now() WHERE user_id=$1 AND revoked_at IS NULL',[q.rows[0].user_id]);await client.query('DELETE FROM auth_reset_tokens WHERE token=$1',[t]);await client.query('COMMIT')}catch(e){await client.query('ROLLBACK');throw e}finally{client.release();}}
+}

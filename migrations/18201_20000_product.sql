@@ -1,0 +1,5 @@
+CREATE TABLE IF NOT EXISTS users_auth(id UUID PRIMARY KEY,tenant_id UUID NOT NULL REFERENCES tenants(id),email TEXT NOT NULL UNIQUE,password_hash TEXT NOT NULL,email_verified BOOLEAN NOT NULL DEFAULT FALSE,role TEXT NOT NULL,active BOOLEAN NOT NULL DEFAULT TRUE,created_at TIMESTAMPTZ NOT NULL DEFAULT now());
+CREATE TABLE IF NOT EXISTS auth_sessions(id UUID PRIMARY KEY,user_id UUID NOT NULL REFERENCES users_auth(id),tenant_id UUID NOT NULL REFERENCES tenants(id),expires_at TIMESTAMPTZ NOT NULL,revoked_at TIMESTAMPTZ);
+CREATE INDEX IF NOT EXISTS auth_sessions_tenant_idx ON auth_sessions(tenant_id);
+CREATE TABLE IF NOT EXISTS usage_monthly(tenant_id UUID NOT NULL REFERENCES tenants(id),month DATE NOT NULL,documents BIGINT NOT NULL DEFAULT 0,tokens BIGINT NOT NULL DEFAULT 0,storage_bytes BIGINT NOT NULL DEFAULT 0,research_runs BIGINT NOT NULL DEFAULT 0,PRIMARY KEY(tenant_id,month));
+CREATE TABLE IF NOT EXISTS provider_usage(id UUID PRIMARY KEY,tenant_id UUID NOT NULL REFERENCES tenants(id),provider TEXT NOT NULL,model TEXT NOT NULL,input_tokens BIGINT NOT NULL,output_tokens BIGINT NOT NULL,created_at TIMESTAMPTZ NOT NULL DEFAULT now());

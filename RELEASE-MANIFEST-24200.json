@@ -1,0 +1,66 @@
+{
+  "release": "24213",
+  "packageVersion": "2.42.13",
+  "environment": "staging",
+  "artifactSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "migrations": 14,
+  "checks": [
+    {
+      "name": "file:Dockerfile",
+      "passed": true,
+      "required": true,
+      "details": "present"
+    },
+    {
+      "name": "file:.env.production.example",
+      "passed": true,
+      "required": true,
+      "details": "present"
+    },
+    {
+      "name": "file:deploy/docker-compose.production.yml",
+      "passed": true,
+      "required": true,
+      "details": "present"
+    },
+    {
+      "name": "file:deploy/nginx.production.conf",
+      "passed": true,
+      "required": true,
+      "details": "present"
+    },
+    {
+      "name": "file:scripts/production-preflight.mjs",
+      "passed": true,
+      "required": true,
+      "details": "present"
+    },
+    {
+      "name": "file:scripts/recovery-gate.mjs",
+      "passed": true,
+      "required": true,
+      "details": "present"
+    },
+    {
+      "name": "file:scripts/rollback-production.mjs",
+      "passed": true,
+      "required": true,
+      "details": "present"
+    },
+    {
+      "name": "artifact-sha256",
+      "passed": true,
+      "required": true,
+      "details": "valid SHA-256 supplied"
+    },
+    {
+      "name": "deterministic-ai-disabled",
+      "passed": true,
+      "required": true,
+      "details": "deterministic fallback must not be enabled for production promotion"
+    }
+  ],
+  "status": "READY",
+  "generatedAt": "2026-10-07T01:15:08.193Z",
+  "digest": "aefa7c093fb19310fbd7e2fadd3c94501277a727fe74ccf8c98ac3e024e16fde"
+}

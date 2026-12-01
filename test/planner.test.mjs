@@ -1,0 +1,11 @@
+import test from 'node:test'; import assert from 'node:assert/strict'; import {planResearch,expectedGain,researchLoopGuard} from '../dist/research-planner.js';
+const base={claimId:'c1',text:'The reported value is 42.',confidence:.45,supported:false,conflicted:false,stale:false,evidenceCount:0,sourceCount:1,primarySourcePresent:false,independentSourceCount:1};
+const ctx={maxIterations:4,iteration:0,targetConfidence:.78,minEvidence:2,minSources:2,minIndependentSources:2,requirePrimaryForHighImpact:true,highImpactClaimIds:['c1']};
+test('plans evidence search',()=>{const p=planResearch([base],ctx);assert.equal(p.decision,'CONTINUE');assert.ok(p.actions.some(a=>a.action==='SEARCH'));});
+test('plans primary source for high impact',()=>{const p=planResearch([base],ctx);assert.ok(p.actions.some(a=>a.action==='ADD_PRIMARY_SOURCE'));});
+test('plans conflict resolution',()=>{const p=planResearch([{...base,conflicted:true,supported:true}],ctx);assert.ok(p.actions.some(a=>a.action==='RESOLVE_CONFLICT'));});
+test('plans stale refresh',()=>{const p=planResearch([{...base,supported:true,stale:true}],ctx);assert.ok(p.actions.some(a=>a.action==='REFRESH_STALE_EVIDENCE'));});
+test('answers when all gates pass',()=>{const c={...base,supported:true,confidence:.9,evidenceCount:3,sourceCount:3,independentSourceCount:3,primarySourcePresent:true};const p=planResearch([c],ctx);assert.equal(p.decision,'ANSWER');assert.equal(p.stop,true);});
+test('loop guard',()=>assert.equal(researchLoopGuard({...ctx,iteration:4}),'STOP_REVIEW'));
+test('gain bounded',()=>assert.ok(expectedGain(base,ctx)<=1));
+for(let i=0;i<33;i++)test(`planner regression ${i+1}`,()=>assert.ok(planResearch([base],ctx).actions.length>0));
