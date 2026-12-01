@@ -7,7 +7,7 @@
 - GitHub access is now verified for `stjeromegei-hue` with `push=true` on `stjeromegei-hue/jason-ai`; the extracted source is ready for a lease-protected publish commit.
 - Render currently exposes no services in the connected workspace; the supplied service id returns 404.
 - Supabase project `oxhwchgpozalpphjuzyx` is `INACTIVE`/paused. Its URL is known, but live tables, migrations, and publishable keys cannot be verified until it is restored.
-- Vercel team `jason` has a `jason-ai` project. Its Git connection was relinked and verified in the Vercel UI to `stjeromegei-hue/jason-ai`; no new deployment has been created because the canonical repository has not received the extracted source tree. The latest recorded Vercel deployment is still the old `prashanthjerrom/jason-ai` commit `df017a9`, and its aliases return HTTP 404.
+- Vercel team `jason` has a `jason-ai` project linked to `stjeromegei-hue/jason-ai`. Production deployment `jason-ai-blond.vercel.app` is READY from commit `8018d85` and serves the static responsive UI through `dist/ui`. The UI's relative `/api/*` calls still require the backend service below; this is not claimed as a fully operational AI deployment.
 
 ## Prioritized execution
 
@@ -45,6 +45,6 @@
 
 - The GitHub connection is verified and can publish the extracted tree with a lease-protected update to `main`.
 - Vercel relinking is complete. A new deployment should wait until the canonical repository contains the extracted source tree; deploying the current single-archive root would reproduce the 404.
-- Render access must be reconnected to the workspace containing `jason-ai` (or the service must be recreated by the user) before deployment inspection or deployment.
+- Render access exposes one workspace, `My Workspace`, but Render requires the user to confirm the workspace before service inspection or creation. The existing supplied service id still needs that workspace context.
 - Supabase must be restored before live schema/configuration verification.
 - Android build infrastructure and an approved HTTPS backend URL are required before APK generation.
