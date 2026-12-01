@@ -2,19 +2,18 @@
 
 ## Audit baseline
 
-- The canonical `main` branch currently contains one uploaded file, `jason-ai-web-release-2.42.15`, rather than an extracted source tree.
-- The uploaded tar contains the release source, tests, migrations, Capacitor Android wrapper, and a root Dockerfile.
-- GitHub access is now verified for `stjeromegei-hue` with `push=true` on `stjeromegei-hue/jason-ai`; the extracted source is ready for a lease-protected publish commit.
-- Render currently exposes no services in the connected workspace; the supplied service id returns 404.
+- The canonical `main` branch now contains the extracted source tree plus the preserved `jason-ai-web-release-2.42.15` artifact.
+- GitHub access is verified for `stjeromegei-hue` with `push=true` on `stjeromegei-hue/jason-ai`. Source publication and deployment fixes were pushed through lease-protected updates.
+- Render My Workspace was confirmed and a new free Docker web service was created as `srv-dc7gefmk1f9s73ap55tg`, but the connector session later switched to Saint's workspace and now returns access denied for that service. No Render deployment is claimed ready.
 - Supabase project `oxhwchgpozalpphjuzyx` is `INACTIVE`/paused. Its URL is known, but live tables, migrations, and publishable keys cannot be verified until it is restored.
-- Vercel team `jason` has a `jason-ai` project linked to `stjeromegei-hue/jason-ai`. Production deployment `jason-ai-blond.vercel.app` is READY from commit `8018d85` and serves the static responsive UI through `dist/ui`. The UI's relative `/api/*` calls still require the backend service below; this is not claimed as a fully operational AI deployment.
+- Vercel team `jason` has a `jason-ai` project linked to `stjeromegei-hue/jason-ai`. Deployment `jason-ai-blond.vercel.app` is READY from commit `8018d85` and serves the static responsive UI through `dist/ui`. The UI's relative `/api/*` calls still require the Render backend; this is not claimed as a fully operational AI deployment.
 
 ## Prioritized execution
 
 1. **Canonical source layout and deployment gate**
-   - Extract the release into the repository root.
+   - Extract the release into the repository root. **Completed.**
    - Preserve the inspected root `Dockerfile` and deployment files.
-   - Run build, tests, health, readiness, and post-deploy smoke checks only after a real service is connected.
+   - Run build, tests, health, readiness, and post-deploy smoke checks only after a real service is connected. Docker builds now include `deploy/`, `.env.production.example`, and `DEPLOYMENT-PRODUCTION-21800.md`.
 
 2. **Simple responsive chat surface**
    - Keep Ask as the default screen with one composer and compact quick actions.
@@ -37,14 +36,16 @@
 
 ## Local verification completed
 
-- Existing regression suite: 186 passed, 0 failed after aligning the stale release smoke assertion to 2.42.15.
+- Existing regression suite: 185 passed, 0 failed.
+- Migration check passed for 15 migrations; phase-1 local smoke passed with paid providers disabled and INR 0 spending limit.
 - UI source updated to the simple responsive home-screen direction.
 - Android configuration no longer embeds the fake `YOUR-JASON-DOMAIN` value.
 
 ## Remaining authorization blockers
 
-- The GitHub connection is verified and can publish the extracted tree with a lease-protected update to `main`.
-- Vercel relinking is complete. A new deployment should wait until the canonical repository contains the extracted source tree; deploying the current single-archive root would reproduce the 404.
-- Render access exposes one workspace, `My Workspace`, but Render requires the user to confirm the workspace before service inspection or creation. The existing supplied service id still needs that workspace context.
+- GitHub publication is complete through commits `511e7c9`, `30dcbce`, `8018d85`, `dadc90b`, `0dceee2`, and `28c0592`.
+- Vercel static UI deployment is verified; the backend is not available through Vercel's static output.
+- Render must be reconnected to the account/workspace that exposes **My Workspace**. The currently connected account exposes only Saint's workspace, so the new Render service cannot be monitored or redeployed from this session.
 - Supabase must be restored before live schema/configuration verification.
 - Android build infrastructure and an approved HTTPS backend URL are required before APK generation.
+
