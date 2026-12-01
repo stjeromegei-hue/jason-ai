@@ -1,0 +1,6 @@
+{
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist/ui",
+  "framework": null,
+  "cleanUrls": true
+}
